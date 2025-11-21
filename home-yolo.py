@@ -64,8 +64,9 @@ def get_device():
 modelPlate = torch.hub.load('yolov5', 'custom', params.modelPlate_path, source='local', force_reload=True)
 # modelPlate = modelPlate.to(device())
 
-modelCharX = torch.hub.load('yolov5', 'custom', params.modelCharX_path, source='local', force_reload=True)
-
+# modelCharX = torch.hub.load('yolov5', 'custom', params.modelCharX_path, source='local', force_reload=True)
+from ultralytics import YOLO
+modelCharX = YOLO(params.modelCharX_path)
 
 # modelCharX = modelCharX.to(device())
 
@@ -312,7 +313,7 @@ class Worker1(QThread):
         # if you want to use stream just replace your address in config.ini 
         >>> rtps = rtsp://172.17.0.1:8554/webCamStream
         """
-        self.Capture = cv2.VideoCapture(params.rtps)  # 0 -> use for local webcam
+        self.Capture = cv2.VideoCapture(0)  # 0 -> use for local webcam // params.rtps
         self.adjust_video_position()
 
     def adjust_video_position(self):
@@ -382,6 +383,38 @@ class Worker1(QThread):
                 char_detected.append(det.tolist())
         charConfAvg = round(statistics.mean(confidences) * 100) if confidences else 0
         return ''.join(chars), char_detected, charConfAvg
+
+
+
+    def detectPlateChars(self, croppedPlate):
+        chars, confidences, char_detected = [], [], []
+
+        results = modelCharX(croppedPlate)
+        boxes = results[0].boxes
+
+        # Sort by x1 coordinate
+        sorted_boxes = sorted(boxes, key=lambda b: b.xyxy[0][0])
+
+        for b in sorted_boxes:
+            conf = float(b.conf[0])
+            if conf > 0.5:
+                cls = int(b.cls[0])
+                char = params.char_id_dict.get(str(cls), '')
+                chars.append(char)
+                confidences.append(conf)
+                char_detected.append([
+                    float(b.xyxy[0][0]),
+                    float(b.xyxy[0][1]),
+                    float(b.xyxy[0][2]),
+                    float(b.xyxy[0][3]),
+                    conf,
+                    cls
+                ])
+
+        charConfAvg = round(statistics.mean(confidences) * 100) if confidences else 0
+        return ''.join(chars), char_detected, charConfAvg
+
+
 
     def unPause(self):
         self.ThreadActive = True

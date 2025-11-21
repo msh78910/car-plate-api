@@ -35,7 +35,8 @@ class Parameters:
         self.dbResidents = dbconfig["dbresidents"]
         modelconfig = config_object["MODELCONFIG"]
         self.modelPlate_path = modelconfig["platemodel"]
-        self.modelCharX_path = modelconfig["charmodel"]
+        self.modelCharX_5_path = modelconfig["charmodel"]
+        self.modelCharX_11_path = modelconfig["charmodel_11"]
         sourceConfig = config_object["SOURCEDETECT"]
         self.video = sourceConfig["video"]
         self.rtps = sourceConfig["rtps"]
@@ -53,7 +54,7 @@ class Parameters:
                           'P',
                           'PuV', 'PwD', 'Sad', 'Sin', 'T', 'Taxi', 'V', 'Y']
 
-        self.char_dict = {'0': '0', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8',
+        self.char_dict_5 = {'0': '0', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8',
                           '9': '9',
                           'A': '10', 'B': '11', 'P': '12', 'Taxi': '13', 'ث': '14', 'J': '15', 'چ': '16', 'ح': '17',
                           'خ': '18',
@@ -62,10 +63,29 @@ class Parameters:
                           'T': '28', 'ظ': '29', 'PuV': '30', 'غ': '31', 'ف': '32', 'Gh': '33', 'ک': '34', 'گ': '35',
                           'L': '36',
                           'M': '37', 'N': '38', 'H': '39', 'V': '40', 'Y': '41', 'PwD': '42'}
+        
+        self.char_dict_11 = {'0': '0', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', '8': '8',
+                              '9': '9', 
+                              '10': 'A', '11': 'B', '12': 'D', '13': 'Diplomat', '14': 'F', '15': 'G', 
+                              '16': 'Gh', '17': 'H', '18': 'J', '19': 'K', '20': 'L', '21': 'M', '22': 'N', '23': 'P', 
+                              '24': 'Protocol', '25': 'PuV', '26': 'PwD', '27': 'S', '28': 'Sad', '29': 'Service',
+                              '30': 'Sh', '31': 'Ta', '32': 'Taxi', '33': 'Th', '34': 'V', '35': 'Y', '36': 'Z',
+                              '37': 'Za'}
+        
+        self.char_dict_11 = {'0': '0', '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7', 
+                                '8': '8', '9': '9', 
+                                'A': '10', 'B': '11', 'D': '12', 'Diplomat': '13', 'F': '14',
+                                'G': '15', 'Gh': '16', 'H': '17', 'J': '18', 'K': '19', 'L': '20', 'M': '21', 
+                                'N': '22', 'P': '23', 'Protocol': '24', 'PuV': '25', 'PwD': '26', 'S': '27',
+                                'Sad': '28', 'Service': '29', 'Sh': '30', 'Ta': '31', 'Taxi': '32', 'Th': '33', 
+                                'V': '34', 'Y': '35', 'Z': '36', 'Za': '37'}
 
-        self.char_id_dict = {v: k for k, v in self.char_dict.items()}
 
-        self.alphabetP = {
+        self.char_id_dict_5 = {v: k for k, v in self.char_dict_5.items()}
+        self.char_id_dict_11 = {v: k for k, v in self.char_dict_11.items()}
+
+
+        self.alphabetP = { # english to persian
             "ZERO": "۰",
             "ONE": "۱",
             "TWO": "۲",
@@ -79,24 +99,34 @@ class Parameters:
             "A": "آ",
             "B": "ب",
             "D": "د",
-            "Gh": "ق",
-            "H": "ه",
-            "J": "ج",
-            "L": "ل",
-            "M": "م",
-            "N": "ن",
-            "P": "پ",
-            "PuV": "ع",
-            "PwD": "ژ",
-            "Sad": "ص",
-            "Sin": "س",
-            "T": "ط",
-            "Taxi": "ت",
-            "V": "و",
-            "Y": "ی",
+            'Diplomat': 'D',
+            'F': '14',
+            'G': 'گ', 
+            'Gh': 'ق', 
+            'H': 'ه‍', 
+            'J': 'ج', 
+            'K': 'ک', 
+            'L': 'ل', 
+            'M': 'م', 
+            'N': 'ن', 
+            'P': 'پ', 
+            'Protocol': '24', 
+            'PuV': 'ع', 
+            'PwD': 'ژ', 
+            'S': 'س',
+            'Sad': 'ص', 
+            'Service': 'S', 
+            'Sh': 'ش', 
+            'Ta': 'ط', 
+            'Taxi': 'ت', 
+            'Th': 'ث', 
+            'V': 'و', 
+            'Y': 'ی', 
+            'Z': 'ز', 
+            'Za': 'ظ'
         }
 
-        self.alphabetP2 = {
+        self.alphabetP2 = { # persian to english
             "0": "۰",
             "1": "۱",
             "2": "۲",
@@ -111,7 +141,7 @@ class Parameters:
             "B": "ب",
             "D": "د",
             "Gh": "ق",
-            "H": "ه",
+            "H": "ه‍",
             "J": "ج",
             "L": "ل",
             "M": "م",
@@ -120,8 +150,8 @@ class Parameters:
             "PuV": "ع",
             "PwD": "ژ",
             "Sad": "ص",
-            "Sin": "س",
-            "T": "ط",
+            "S": "س",
+            "Ta": "ط",
             "Taxi": "ت",
             "V": "و",
             "Y": "ی",
@@ -163,7 +193,7 @@ class Parameters:
             "B": "ب",
             "D": "د",
             "Gh": "ق",
-            "H": "ه",
+            "H": "ه‍",
             "J": "ج",
             "L": "ل",
             "M": "م",
@@ -172,8 +202,8 @@ class Parameters:
             "PuV": "ع",
             "PwD": "ژ",
             "Sad": "ص",
-            "Sin": "س",
-            "T": "ط",
+            "S": "س",
+            "Ta" : "ط",
             "Taxi": "ت",
             "V": "و",
             "Y": "ی",
