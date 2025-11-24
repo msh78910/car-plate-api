@@ -1,0 +1,24 @@
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.tox
+.coverage
+.cache
+.git
+.mypy_cache
+.pytest_cache
+.history
+.DS_Store
+*.log
+
+model/mmd_config.yaml
+model/mohammad_best.onnx
+model/mohammad_best.pt
+
+# اما مدل را ignore نکن
+!model/CharsYolo.pt
+!model/plateYolo.pt

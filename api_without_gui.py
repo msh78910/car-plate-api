@@ -1,7 +1,3 @@
-# batch_license_plate_processor.py
-
-import os
-import csv
 import statistics
 import warnings
 from pathlib import Path
@@ -9,13 +5,13 @@ import torch
 import cv2
 from PIL import Image, ImageOps
 import numpy as np
+# from ultralytics import YOLO
 
 # Import necessary modules from the original project
 import ai.img_model as imgModel
 from configParams import Parameters
 from helper.text_decorators import convert_english_to_persian, clean_license_plate_text
-from ultralytics import YOLO
-from model_loader import load_encrypted_torchscript
+# from model_loader import load_encrypted_torchscript
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -35,10 +31,10 @@ class BatchLicensePlateProcessor:
 
         try:
             # model = load_encrypted_torchscript(self.params.modelCharX_path, key) # "model/CharsYolo.enc"
-            # self.modelCharX = torch.hub.load('yolov5', 'custom', self.params.modelCharX_5_path, source='local', force_reload=True)
-            self.modelCharX = YOLO(self.params.modelCharX_11_path)
+            self.modelCharX = torch.hub.load('yolov5', 'custom', self.params.modelCharX_5_path, source='local', force_reload=True)
+            # self.modelCharX = YOLO(self.params.modelCharX_11_path)
         except Exception as e:
-            print("Access denied.")
+            print(f'error: {e}')
             return
     
         # Move models to device if needed
@@ -61,7 +57,7 @@ class BatchLicensePlateProcessor:
         Load and preprocess image similar to the original webcam processing.
         
         Args:
-            image_path: Path to the image file
+            image: PIL image
             is_cropped_plate: Whether this is already a cropped plate image
             
         Returns:
@@ -236,8 +232,8 @@ class BatchLicensePlateProcessor:
                 continue
             
             # Recognize characters
-            # plate_text, char_conf = self.detect_characters_in_plate_5(cropped_plate)
-            plate_text, char_conf = self.detect_characters_in_plate_11(cropped_plate)
+            plate_text, char_conf = self.detect_characters_in_plate_5(cropped_plate)
+            # plate_text, char_conf = self.detect_characters_in_plate_11(cropped_plate)
 
             # Clean and validate plate text
             if len(plate_text) >= 6:  # Minimum expected length

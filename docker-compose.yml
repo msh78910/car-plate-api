@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: persian-plate-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PLATE_API_KEY=${PLATE_API_KEY:-change_me}
+      - MAX_WORKERS=${MAX_WORKERS:-4}
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # برای development: کد را می‌توان update کرد
+      # - .:/app
+      
+      # برای production: فقط model directory برای update
+      - ./model:/app/model
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    # اگر GPU دارید می‌توانید فعال کنید:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]

@@ -2,8 +2,6 @@
 import gc
 import os
 import io
-import zipfile
-import tempfile
 import asyncio
 import threading
 from typing import List, Dict, Any, Optional
@@ -13,10 +11,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 from PIL import Image, UnidentifiedImageError
 from pillow_heif import register_heif_opener
-import csv
-import json
 from concurrent.futures import ThreadPoolExecutor
-
 import torch
 
 import api_without_gui as plate_api
@@ -94,7 +89,7 @@ def load_and_normalize_image(file_bytes: bytes):
     except Exception:
         raise ValueError("Invalid or unsupported image format")
 
-    # Convert to RGB
+    # Convert to RGB - تبدیل فرمت ها به فرمت مورد قبول مدل
     if img.mode != "RGB":
         img = img.convert("RGB")
 
@@ -238,6 +233,30 @@ async def predict(
             results.append({"filename": f.filename, "plate": None, "error": str(e)})
 
     return JSONResponse(content=results)
+
+# --------------------- MULTIPLE IMAGES ---------------------
+# @app.post("/bulk")
+# async def predict_bulk(files: list[UploadFile] = File(...)):
+#     results = []
+
+#     for file in files:
+#         try:
+#             content = await file.read()
+#             img = load_and_normalize_image(content)
+#             plate = predict_plate(img)
+
+#             results.append({
+#                 "filename": file.filename,
+#                 "plate": plate
+#             })
+
+#         except Exception:
+#             results.append({
+#                 "filename": file.filename,
+#                 "error": "Invalid or unsupported image"
+#             })
+
+#     return {"results": results}
 
 # ---------- Health and metadata ----------
 @app.get("/health")
